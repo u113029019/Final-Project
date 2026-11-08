@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夜市炒飯大師</title>
+<style>
+  :root{
+    --bg1:#1b1030; --bg2:#3a1a2e; --card:#2a1d3d; --card2:#35254b;
+    --ink:#fff4e0; --muted:#c9b8d9; --gold:#ffc857; --red:#ff5a4f; --green:#6fe3a1;
+    --line:rgba(255,255,255,.12);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:radial-gradient(circle at 50% -10%, #5b2a4a 0%, var(--bg2) 35%, var(--bg1) 100%) fixed;
+  }
+  #app{max-width:640px; margin:0 auto; padding:16px 16px 40px}
+  header{display:flex; justify-content:space-between; align-items:center; padding:8px 0 14px}
+  header h1{font-size:20px; margin:0; letter-spacing:1px}
+  #hud{font-size:14px; color:var(--muted)}
+  .lanterns{text-align:center; font-size:26px; letter-spacing:10px; margin-bottom:6px}
+  section{display:none}
+  section.active{display:block; animation:fade .3s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px}
+  .btn{
+    appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700;
+    padding:12px 20px; border-radius:12px; color:#2b1500;
+    background:linear-gradient(180deg,#ffd978,#ffb73d); box-shadow:0 4px 0 #b97b12;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 #b97b12}
+  .btn.ghost{background:var(--card2); color:var(--ink); box-shadow:0 4px 0 #170f24}
+  .btn.big{width:100%; font-size:18px; padding:16px}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .row{display:flex; gap:10px}
+  .row > *{flex:1}
+
+  /* title */
+  .hero{text-align:center; padding:24px 8px}
+  .hero .big-emoji{font-size:84px; line-height:1}
+  .hero h2{font-size:32px; margin:12px 0 6px}
+  .hero p{color:var(--muted); line-height:1.7; margin:6px 0}
+  .rules{text-align:left; font-size:14px; color:var(--muted); line-height:1.8}
+  .rules b{color:var(--gold)}
+
+  /* order & timer */
+  .timer-bar-wrap{height:8px; background:#150d22; border-radius:4px; overflow:hidden; margin-bottom:12px; border:1px solid var(--line)}
+  .timer-bar{height:100%; background:linear-gradient(90deg,#6fe3a1,#ffc857,#ff5a4f); width:100%; transition:width .1s linear}
+  
+  .cust{display:flex; gap:12px; align-items:flex-start}
+  .avatar{font-size:48px; background:var(--card2); border-radius:50%; width:72px; height:72px; display:grid; place-items:center; flex:none}
+  .bubble{background:var(--card2); border-radius:4px 14px 14px 14px; padding:10px 14px; line-height:1.6; flex:1}
+  .bubble small{display:block; color:var(--gold); font-weight:700; margin-bottom:2px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .chip{padding:6px 12px; border-radius:999px; font-size:14px; font-weight:700; border:1px solid var(--line)}
+  .chip.need{background:rgba(111,227,161,.14); color:var(--green)}
+  .chip.ban{background:rgba(255,90,79,.16); color:#ff938b}
+
+  .pot{
+    min-height:92px; display:flex; flex-wrap:wrap; gap:4px; align-content:center; justify-content:center;
+    padding:12px; border-radius:50% 50% 45% 45% / 30% 30% 70% 70%;
+    background:radial-gradient(circle at 50% 30%, #4a4a52, #1e1e24); border:3px solid #6b6b75; font-size:28px;
+  }
+  .pot .hint{font-size:14px; color:#a9a9b3; align-self:center}
+  .ing-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+  .ing{
+    position:relative; background:var(--card2); border:1px solid var(--line); border-radius:12px;
+    padding:10px 0 8px; text-align:center; cursor:pointer; color:var(--ink); font:inherit;
+    transition:transform .08s, background .15s;
+  }
+  .ing:active{transform:scale(.94)}
+  .ing .e{font-size:28px; display:block}
+  .ing .n{font-size:12px; color:var(--muted)}
+  .ing .badge{
+    position:absolute; top:-6px; right:-6px; min-width:22px; height:22px; border-radius:11px; padding:0 6px;
+    background:var(--red); color:#fff; font-size:12px; font-weight:800; display:none; place-items:center;
+  }
+  .ing.has .badge{display:grid}
+
+  /* stir */
+  .wok-wrap{text-align:center; padding:8px 0}
+  .wok{font-size:96px; display:inline-block; line-height:1}
+  .wok.shake{animation:shake .25s}
+  @keyframes shake{25%{transform:rotate(-12deg) translateY(-10px)}75%{transform:rotate(12deg) translateY(-10px)}}
+  .flame{font-size:40px; letter-spacing:6px; animation:flick .5s infinite alternate}
+  @keyframes flick{from{transform:scale(1)}to{transform:scale(1.15)}}
+  .gauge{position:relative; height:44px; border-radius:22px; background:#150d22; border:2px solid var(--line); overflow:hidden; margin:14px 0}
+  .zone{position:absolute; top:0; bottom:0; background:linear-gradient(180deg,#6fe3a1,#2fa86a); opacity:.85}
+  .marker{position:absolute; top:-2px; bottom:-2px; width:6px; margin-left:-3px; background:#fff; border-radius:3px; box-shadow:0 0 10px #fff}
+  .pips{text-align:center; font-size:22px; letter-spacing:8px; min-height:30px}
+  .toast{text-align:center; font-weight:800; font-size:20px; min-height:30px; color:var(--gold)}
+  .combo-tag{text-align:center; font-size:14px; color:var(--green); font-weight:700; height:20px}
+
+  /* result */
+  .plate{text-align:center; font-size:34px; padding:10px; line-height:1.4}
+  .plate .rice{font-size:56px; display:block}
+  .grade{
+    font-size:72px; font-weight:900; text-align:center; line-height:1; margin:4px 0;
+    background:linear-gradient(180deg,#ffe58f,#ff9f43); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .grade.D, .grade.C{background:linear-gradient(180deg,#d9c9e8,#8a74a8); -webkit-background-clip:text; background-clip:text}
+  .scorebars{font-size:14px; color:var(--muted); line-height:2}
+  .bar{height:8px; border-radius:4px; background:#150d22; overflow:hidden}
+  .bar > i{display:block; height:100%; background:linear-gradient(90deg,#ffc857,#ff7a45)}
+  .quote{font-size:17px; line-height:1.7; border-left:4px solid var(--gold); padding:4px 0 4px 12px; margin:12px 0}
+  .final-score{font-size:56px; font-weight:900; text-align:center; color:var(--gold)}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  td{padding:6px 4px; border-bottom:1px solid var(--line)}
+  td:last-child{text-align:right; font-weight:700}
+  footer{text-align:center; font-size:12px; color:var(--muted); margin-top:20px; line-height:1.7}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🏮 夜市炒飯大師</h1>
+    <div id="hud"></div>
+  </header>
+
+  <!-- 標題 -->
+  <section id="screen-title" class="active">
+    <div class="card hero">
+      <div class="lanterns">🏮 🏮 🏮</div>
+      <div class="big-emoji">🍳</div>
+      <h2>夜市炒飯大師</h2>
+      <p>今晚有 5 位客人上門，每位客人都有一點耐性極限。<br>看懂訂單、把握時間備料與翻炒，挑戰夜市之神！</p>
+      <div class="card rules">
+        <b>① 備料計時：</b>畫面上有準備時間倒數，超時會扣分或自動出餐！<br>
+        <b>② 翻炒技巧：</b>指針移到綠色區域時按下「翻！」，連續命中可累積 Combo 鍋氣加成。<br>
+        <b>③ 評分標準：</b>食材佔 50%，鍋氣佔 30%，時間掌控佔 20%。
+      </div>
+      <button class="btn big" id="btn-start">開始營業</button>
+      <p id="best" style="font-size:14px"></p>
+    </div>
+  </section>
+
+  <!-- 點餐與備料 -->
+  <section id="screen-order">
+    <div class="card">
+      <div class="timer-bar-wrap"><div class="timer-bar" id="order-timer-bar"></div></div>
+      <div class="cust">
+        <div class="avatar" id="c-emoji"></div>
+        <div class="bubble"><small id="c-name"></small><span id="c-line"></span></div>
+      </div>
+      <div class="chips" id="c-chips"></div>
+    </div>
+    <div class="card">
+      <div class="pot" id="pot"></div>
+      <div style="height:12px"></div>
+      <div class="ing-grid" id="ing-grid"></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="btn-clear">清空鍋子</button>
+      <button class="btn" id="btn-cook">開火翻炒 🔥</button>
+    </div>
+  </section>
+
+  <!-- 翻炒 -->
+  <section id="screen-stir">
+    <div class="card">
+      <div class="toast" id="toast"></div>
+      <div class="combo-tag" id="combo-tag"></div>
+      <div class="wok-wrap">
+        <div class="flame" id="flame">🔥🔥🔥</div>
+        <div class="wok" id="wok">🍳</div>
+      </div>
+      <div class="gauge" id="gauge"><div class="zone" id="zone"></div><div class="marker" id="marker"></div></div>
+      <div class="pips" id="pips">○ ○ ○</div>
+      <button class="btn big" id="btn-flip">翻！（空白鍵）</button>
+    </div>
+  </section>
+
+  <!-- 單次結果 -->
+  <section id="screen-result">
+    <div class="card">
+      <div class="plate" id="plate"></div>
+      <div class="grade" id="grade"></div>
+      <div style="text-align:center; font-size:22px; font-weight:800" id="r-score"></div>
+      <div class="quote" id="r-quote"></div>
+      <div class="scorebars">
+        <div>食材正確度 <span id="r-acc"></span></div><div class="bar"><i id="r-acc-bar"></i></div>
+        <div>鍋氣火候 <span id="r-tim"></span></div><div class="bar"><i id="r-tim-bar"></i></div>
+        <div>時間掌握 <span id="r-speed"></span></div><div class="bar"><i id="r-speed-bar"></i></div>
+        <div id="r-notes" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <button class="btn big" id="btn-next">下一位客人</button>
+  </section>
+
+  <!-- 總結 -->
+  <section id="screen-final">
+    <div class="card" style="text-align:center">
+      <div style="font-size:64px" id="f-emoji">🏆</div>
+      <h2 id="f-title" style="margin:6px 0"></h2>
+      <p id="f-desc" style="color:var(--muted)"></p>
+      <div class="final-score" id="f-score"></div>
+      <div style="color:var(--muted)">平均分數（滿分 100）</div>
+      <p id="f-best" style="color:var(--gold); font-weight:700"></p>
+    </div>
+    <div class="card"><table id="f-table"></table></div>
+    <button class="btn big" id="btn-again">再營業一晚</button>
+  </section>
+
+  <footer>題庫與評語由生成式 AI 預先生成並整合為靜態網頁<br>純 HTML／CSS／JavaScript，可直接部署於 GitHub Pages</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.GAME_DATA;
+  const ING = Object.fromEntries(D.ingredients.map(i => [i.id, i]));
+  const ROUNDS = 5, FLIPS = 3;
+  const ORDER_TIME_LIMIT = 15; // 備料時間限制 15 秒
+  const $ = id => document.getElementById(id);
+  const screens = ["title","order","stir","result","final"];
+  const show = n => screens.forEach(s => $("screen-"+s).classList.toggle("active", s === n));
+  const rand = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const store = {
+    get(){ try { return Number(localStorage.getItem("fr-best")) || 0; } catch(e){ return 0; } },
+    set(v){ try { localStorage.setItem("fr-best", String(v)); } catch(e){} }
+  };
+
+  let S = null; // 遊戲狀態
+
+  function updateHud(){
+    $("hud").textContent = S ? `第 ${Math.min(S.idx+1,ROUNDS)}/${ROUNDS} 位 · 累計 ${Math.round(S.total)} 分` : "";
+  }
+
+  /* ---------- 開始 ---------- */
+  function startGame(){
+    S = { queue: shuffle(D.customers).slice(0, ROUNDS), idx: 0, total: 0, results: [], pot: {} };
+    beginOrder();
+  }
+
+  /* ---------- 備料與時間限制 ---------- */
+  let orderTimerInterval = null;
+  function beginOrder(){
+    S.pot = {};
+    const c = S.queue[S.idx];
+    $("c-emoji").textContent = c.emoji;
+    $("c-name").textContent = c.name;
+    $("c-line").textContent = c.line;
+    $("c-chips").innerHTML =
+      Object.entries(c.need).map(([id,n]) => `<span class="chip need">${ING[id].emoji} ${ING[id].name} ×${n}</span>`).join("") +
+      c.ban.map(id => `<span class="chip ban">🚫 ${ING[id].emoji} ${ING[id].name}</span>`).join("");
+    $("ing-grid").innerHTML = D.ingredients.map(i =>
+      `<button class="ing" data-id="${i.id}"><span class="badge">0</span><span class="e">${i.emoji}</span><span class="n">${i.name}</span></button>`).join("");
+    renderPot();
+    updateHud();
+    show("order");
+
+    // 啟動倒數計時
+    clearInterval(orderTimerInterval);
+    S.timeLeft = ORDER_TIME_LIMIT;
+    const bar = $("order-timer-bar");
+    bar.style.width = "100%";
+    
+    const startT = performance.now();
+    orderTimerInterval = setInterval(() => {
+      const elapsed = (performance.now() - startT) / 1000;
+      S.timeLeft = Math.max(0, ORDER_TIME_LIMIT - elapsed);
+      const pct = (S.timeLeft / ORDER_TIME_LIMIT) * 100;
+      bar.style.width = pct + "%";
+      if (S.timeLeft <= 0){
+        clearInterval(orderTimerInterval);
+        // 時間到自動直接進入翻炒
+        beginStir();
+      }
+    }, 100);
+  }
+
+  function renderPot(){
+    const items = Object.entries(S.pot).flatMap(([id,n]) => Array(n).fill(ING[id].emoji));
+    $("pot").innerHTML = items.length ? "🍚" + items.join("") : '<span class="hint">🍚 鍋裡只有白飯，點下方食材加入</span>';
+    document.querySelectorAll(".ing").forEach(b => {
+      const n = S.pot[b.dataset.id] || 0;
+      b.classList.toggle("has", n > 0);
+      b.querySelector(".badge").textContent = n;
+    });
+  }
+
+  /* ---------- 評分 ---------- */
+  function scoreOrder(c, pot){
+    const needs = Object.entries(c.need);
+    const fill = needs.reduce((s,[id,n]) => s + Math.min((pot[id]||0)/n, 1), 0) / needs.length;
+    let pen = 0; const notes = [];
+    needs.forEach(([id,n]) => {
+      const have = pot[id] || 0;
+      if (have < n) notes.push(`${ING[id].name}不夠（${have}/${n}）`);
+      if (have > n){ pen += (have-n)*10; notes.push(`${ING[id].name}放太多（+${have-n}）`); }
+    });
+    Object.keys(pot).forEach(id => {
+      if (c.ban.includes(id)){ pen += 30; notes.push(`放了不要的${ING[id].name}`); }
+      else if (!(id in c.need)){ pen += pot[id]*10; notes.push(`多放了沒點的${ING[id].name}`); }
+    });
+    return { acc: Math.max(0, Math.min(100, fill*100 - pen)), notes };
+  }
+  const gradeOf = s => s>=90?"S": s>=75?"A": s>=55?"B": s>=35?"C":"D";
+
+  /* ---------- 翻炒與 Combo 機制 ---------- */
+  let raf = 0;
+  function beginStir(){
+    clearInterval(orderTimerInterval); // 清除備料計時
+    const st = S.stir = { pos: 0, dir: 1, speed: 1.1, hits: [], zoneW: 0.18, locked: false, last: 0, combo: 0 };
+    st.zoneStart = 0.15 + Math.random() * (0.7 - st.zoneW);
+    placeZone();
+    $("pips").textContent = "○ ○ ○";
+    $("toast").textContent = "看準綠色區域！";
+    $("combo-tag").textContent = "";
+    show("stir");
+    cancelAnimationFrame(raf);
+    st.last = performance.now();
+    const loop = t => {
+      const dt = Math.min((t - st.last) / 1000, .05); st.last = t;
+      st.pos += st.dir * st.speed * dt;
+      if (st.pos >= 1){ st.pos = 1; st.dir = -1; }
+      if (st.pos <= 0){ st.pos = 0; st.dir = 1; }
+      $("marker").style.left = (st.pos*100) + "%";
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  function placeZone(){
+    const st = S.stir;
+    $("zone").style.left = (st.zoneStart*100) + "%";
+    $("zone").style.width = (st.zoneW*100) + "%";
+  }
+  function flip(){
+    if (!S || !S.stir || S.stir.locked || !$("screen-stir").classList.contains("active")) return;
+    const st = S.stir;
+    const a = st.zoneStart, b = st.zoneStart + st.zoneW;
+    const out = st.pos < a ? a - st.pos : st.pos > b ? st.pos - b : 0;
+    
+    let pts = out === 0 ? 100 : Math.max(0, 100 - (out / 0.3) * 100);
+    
+    if (out === 0) {
+      st.combo++;
+      pts = Math.min(120, pts + (st.combo - 1) * 10); // 完美命中給予額外 Combo 分數
+      $("toast").textContent = st.combo > 1 ? `🔥 完美命中！Combo ×${st.combo}` : "鍋氣十足！🔥";
+      $("combo-tag").textContent = st.combo > 1 ? `🔥 連擊中 (+${(st.combo-1)*10}分)` : "";
+    } else {
+      st.combo = 0;
+      $("combo-tag").textContent = "";
+      $("toast").textContent = pts>=60 ? "不錯！" : pts>=25 ? "有點偏了…" : "糟糕，焦了！";
+    }
+
+    st.hits.push(Math.min(100, pts));
+    const wok = $("wok"); wok.classList.remove("shake"); void wok.offsetWidth; wok.classList.add("shake");
+    $("pips").textContent = Array.from({length:FLIPS}, (_,i) => i < st.hits.length ? "●" : "○").join(" ");
+    
+    if (st.hits.length >= FLIPS){
+      st.locked = true;
+      cancelAnimationFrame(raf);
+      setTimeout(finishDish, 700);
+    } else {
+      st.speed += 0.4;
+      st.zoneW = Math.max(0.08, st.zoneW - 0.03);
+      st.zoneStart = 0.1 + Math.random() * (0.8 - st.zoneW);
+      placeZone();
+    }
+  }
+
+  /* ---------- 結果結算 ---------- */
+  function finishDish(){
+    const c = S.queue[S.idx];
+    const { acc, notes } = scoreOrder(c, S.pot);
+    const tim = S.stir.hits.reduce((a,b)=>a+b,0) / FLIPS;
+    const speedScore = Math.round((S.timeLeft / ORDER_TIME_LIMIT) * 100); // 備料速度得分
+    
+    // 總分權重：食材 50%、鍋氣 30%、時間速度 20%
+    const total = Math.round(acc * 0.5 + tim * 0.3 + speedScore * 0.2);
+    const g = gradeOf(total);
+    const comment = rand(D.comments[c.personality][g]);
+    S.total += total;
+    S.results.push({ name: c.name, emoji: c.emoji, total, g });
+
+    const items = Object.entries(S.pot).flatMap(([id,n]) => Array(n).fill(ING[id].emoji)).join(" ");
+    $("plate").innerHTML = `<span class="rice">🍛</span>${items || "（只有白飯）"}`;
+    $("grade").textContent = g; $("grade").className = "grade " + g;
+    $("r-score").textContent = `${total} 分`;
+    $("r-quote").textContent = `${c.emoji} ${c.name}：「${comment}」`;
+    $("r-acc").textContent = Math.round(acc) + "%"; $("r-acc-bar").style.width = acc + "%";
+    $("r-tim").textContent = Math.round(tim) + "%"; $("r-tim-bar").style.width = tim + "%";
+    $("r-speed").textContent = speedScore + "%"; $("r-speed-bar").style.width = speedScore + "%";
+    $("r-notes").textContent = notes.length ? "扣分提醒：" + notes.join("、") : "訂單完美達成！";
+    
+    const last = S.idx === ROUNDS - 1;
+    $("btn-next").textContent = last ? "查看今晚成績" : "下一位客人";
+    updateHud();
+    show("result");
+  }
+
+  function showFinal(){
+    const avg = Math.round(S.total / ROUNDS);
+    const rank = D.rankTitles.find(r => avg >= r.min);
+    $("f-title").textContent = rank.title; $("f-desc").textContent = rank.desc;
+    $("f-score").textContent = avg;
+    const best = store.get();
+    if (avg > best){ store.set(avg); $("f-best").textContent = "🎉 新紀錄！"; }
+    else $("f-best").textContent = `歷史最高：${best} 分`;
+    $("f-table").innerHTML = S.results.map(r => `<tr><td>${r.emoji} ${r.name}</td><td>${r.g} ${r.total} 分</td></tr>`).join("");
+    $("hud").textContent = "";
+    show("final");
+    refreshBest();
+  }
+  function refreshBest(){ const b = store.get(); $("best").textContent = b ? `🏅 歷史最高平均：${b} 分` : ""; }
+
+  /* ---------- 事件繫結 ---------- */
+  $("btn-start").onclick = startGame;
+  $("btn-again").onclick = startGame;
+  $("btn-clear").onclick = () => { S.pot = {}; renderPot(); };
+  $("btn-cook").onclick = beginStir;
+  $("btn-flip").onclick = flip;
+  $("btn-next").onclick = () => { S.idx++; S.idx >= ROUNDS ? showFinal() : beginOrder(); };
+  $("ing-grid").addEventListener("click", e => {
+    const b = e.target.closest(".ing"); if (!b) return;
+    const id = b.dataset.id;
+    if (Object.values(S.pot).reduce((a,b)=>a+b,0) >= 12) return;
+    S.pot[id] = (S.pot[id] || 0) + 1;
+    renderPot();
+  });
+  document.addEventListener("keydown", e => { if (e.code === "Space"){ e.preventDefault(); flip(); } });
+  refreshBest();
+})();
+</script>
+</body>
+</html>
