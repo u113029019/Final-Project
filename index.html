@@ -48,14 +48,19 @@
   .rules b{color:var(--gold)}
 
   /* order & timer */
+  .patience-row{display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin-bottom:6px}
   .timer-bar-wrap{height:8px; background:#150d22; border-radius:4px; overflow:hidden; margin-bottom:12px; border:1px solid var(--line)}
   .timer-bar{height:100%; background:linear-gradient(90deg,#6fe3a1,#ffc857,#ff5a4f); width:100%; transition:width .1s linear}
-  
+  .timer-bar.idle{background:#4b3a66}
+
   .cust{display:flex; gap:12px; align-items:flex-start}
   .avatar{font-size:48px; background:var(--card2); border-radius:50%; width:72px; height:72px; display:grid; place-items:center; flex:none}
-  .bubble{background:var(--card2); border-radius:4px 14px 14px 14px; padding:10px 14px; line-height:1.6; flex:1}
+  .avatar.angry{animation:shake .3s infinite}
+  .bubble{background:var(--card2); border-radius:4px 14px 14px 14px; padding:10px 14px; line-height:1.6; flex:1; cursor:pointer; min-height:72px}
   .bubble small{display:block; color:var(--gold); font-weight:700; margin-bottom:2px}
-  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; transition:opacity .3s}
+  .chips.hidden{opacity:0}
+  .slip-title{font-size:12px; color:var(--muted); margin-top:12px}
   .chip{padding:6px 12px; border-radius:999px; font-size:14px; font-weight:700; border:1px solid var(--line)}
   .chip.need{background:rgba(111,227,161,.14); color:var(--green)}
   .chip.ban{background:rgba(255,90,79,.16); color:#ff938b}
@@ -86,14 +91,17 @@
   .wok{font-size:96px; display:inline-block; line-height:1}
   .wok.shake{animation:shake .25s}
   @keyframes shake{25%{transform:rotate(-12deg) translateY(-10px)}75%{transform:rotate(12deg) translateY(-10px)}}
-  .flame{font-size:40px; letter-spacing:6px; animation:flick .5s infinite alternate}
+  .flame{font-size:40px; letter-spacing:6px; animation:flick .5s infinite alternate; transition:font-size .2s}
   @keyframes flick{from{transform:scale(1)}to{transform:scale(1.15)}}
   .gauge{position:relative; height:44px; border-radius:22px; background:#150d22; border:2px solid var(--line); overflow:hidden; margin:14px 0}
+  .gauge.perfect{animation:flash .35s}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(111,227,161,.9)}100%{box-shadow:0 0 0 22px rgba(111,227,161,0)}}
   .zone{position:absolute; top:0; bottom:0; background:linear-gradient(180deg,#6fe3a1,#2fa86a); opacity:.85}
   .marker{position:absolute; top:-2px; bottom:-2px; width:6px; margin-left:-3px; background:#fff; border-radius:3px; box-shadow:0 0 10px #fff}
   .pips{text-align:center; font-size:22px; letter-spacing:8px; min-height:30px}
   .toast{text-align:center; font-weight:800; font-size:20px; min-height:30px; color:var(--gold)}
   .combo-tag{text-align:center; font-size:14px; color:var(--green); font-weight:700; height:20px}
+  .stir-info{text-align:center; font-size:13px; color:var(--muted)}
 
   /* result */
   .plate{text-align:center; font-size:34px; padding:10px; line-height:1.4}
@@ -107,10 +115,76 @@
   .bar{height:8px; border-radius:4px; background:#150d22; overflow:hidden}
   .bar > i{display:block; height:100%; background:linear-gradient(90deg,#ffc857,#ff7a45)}
   .quote{font-size:17px; line-height:1.7; border-left:4px solid var(--gold); padding:4px 0 4px 12px; margin:12px 0}
+  .strike-msg{text-align:center; color:#ff938b; font-weight:800; margin-top:8px}
   .final-score{font-size:56px; font-weight:900; text-align:center; color:var(--gold)}
   table{width:100%; border-collapse:collapse; font-size:14px}
   td{padding:6px 4px; border-bottom:1px solid var(--line)}
   td:last-child{text-align:right; font-weight:700}
+  /* 地圖評價風格（配合夜市深色主題） */
+  .gm{background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:14px}
+  .gm-head{padding:16px 16px 12px; border-bottom:1px solid var(--line); background:linear-gradient(180deg,#3a2552,var(--card))}
+  .gm-name{font-size:20px; font-weight:800; margin:0 0 2px}
+  .gm-sub{font-size:13px; color:var(--muted)}
+  .gm-sum{display:flex; gap:16px; align-items:center; margin-top:12px}
+  .gm-big{text-align:center}
+  .gm-big b{font-size:44px; font-weight:900; line-height:1; display:block; color:var(--gold)}
+  .gm-big span{font-size:12px; color:var(--muted)}
+  .stars{color:var(--gold); letter-spacing:1px; white-space:nowrap}
+  .stars .off{color:#5a4a72}
+  .gm-hist{flex:1; font-size:12px; color:var(--muted)}
+  .gm-hist div{display:flex; align-items:center; gap:6px; line-height:1.5}
+  .gm-hist i{flex:1; height:8px; border-radius:4px; background:#150d22; overflow:hidden}
+  .gm-hist u{display:block; height:100%; background:linear-gradient(90deg,#ffc857,#ff7a45)}
+  .gm-list{max-height:420px; overflow-y:auto; -webkit-overflow-scrolling:touch}
+  .gm-rev{padding:14px 16px; border-bottom:1px solid var(--line)}
+  .gm-user{display:flex; gap:10px; align-items:center; margin-bottom:6px}
+  .gm-av{width:38px; height:38px; border-radius:50%; background:var(--card2); border:1px solid var(--line); display:grid; place-items:center; font-size:22px; flex:none}
+  .gm-un{font-size:14px; font-weight:700}
+  .gm-um{font-size:12px; color:var(--muted)}
+  .gm-line{display:flex; gap:8px; align-items:center; font-size:13px; color:var(--muted); margin-bottom:6px}
+  .gm-txt{font-size:15px; line-height:1.65}
+  .gm-tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+  .gm-tag{font-size:12px; padding:2px 8px; border-radius:999px; background:var(--card2); color:var(--muted); border:1px solid var(--line)}
+  .gm-tag.bad{background:rgba(255,90,79,.14); color:#ff938b; border-color:transparent}
+  .gm-tag.good{background:rgba(111,227,161,.14); color:var(--green); border-color:transparent}
+  .gm-like{font-size:12px; color:var(--muted); margin-top:8px}
+  .gm-reply{margin:10px 0 0 4px; padding:8px 10px; border-left:3px solid var(--gold); background:rgba(255,200,87,.08); border-radius:0 8px 8px 0; font-size:13px; color:var(--ink)}
+  .gm-reply b{display:block; font-weight:700; color:var(--gold)}
+  .gm-hint{text-align:center; font-size:12px; color:var(--muted); padding:8px; background:var(--card2)}
+  .order-alert{display:none; margin-top:10px; padding:8px 12px; border-radius:10px; background:rgba(255,200,87,.16); color:var(--gold); font-weight:800; font-size:14px; animation:fade .3s}
+  .qty-badge{display:inline-block; margin-left:6px; padding:1px 8px; border-radius:8px; background:var(--red); color:#fff; font-size:13px; font-weight:800}
+  #c-chips{display:block}
+  .dish{margin-top:8px; padding:8px 10px; border-radius:12px; border:1px solid transparent}
+  .dish.cur{border-color:var(--gold); background:rgba(255,200,87,.07)}
+  .dish.done{opacity:.45}
+  .dish-head{font-size:12px; font-weight:800; color:var(--muted); margin-bottom:6px}
+  .dish.cur .dish-head{color:var(--gold)}
+  .dish-chips{display:flex; flex-wrap:wrap; gap:8px}
+  .plate .dline{font-size:18px; line-height:1.6}
+  .mute:disabled{opacity:.35; cursor:not-allowed}
+  .modal{position:fixed; inset:0; background:rgba(10,5,20,.72); display:none; align-items:center; justify-content:center; z-index:50; padding:16px}
+  .modal.open{display:flex}
+  .modal-box{width:100%; max-width:380px; margin:0 !important}
+  .modal-box h3{margin:0 0 12px}
+  .set-row{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px}
+  .set-row input[type=range]{flex:1; max-width:170px; accent-color:#ffc857}
+  .set-row input[type=checkbox]{width:22px; height:22px; accent-color:#ffc857}
+  .set-note{font-size:12px; color:var(--muted); margin:8px 0 12px; line-height:1.6}
+  .hdr-r{display:flex; gap:8px; align-items:center}
+  .mute{padding:4px 10px !important; font-size:16px; box-shadow:none !important}
+  .btn.sel{outline:3px solid var(--gold); outline-offset:2px}
+  .event-banner{margin:0 0 10px; font-size:13px; line-height:1.6}
+  .event-banner div{padding:6px 10px; border-radius:10px; background:rgba(255,200,87,.12); color:var(--gold); margin-bottom:6px; font-weight:700}
+  .stk{display:block; font-size:11px; color:var(--gold)}
+  .ing.out{opacity:.35}
+  .shop-item{display:flex; width:100%; justify-content:space-between; align-items:center; margin-top:8px; text-align:left; gap:8px; padding:10px 14px}
+  .shop-item small{display:block; font-weight:400; color:var(--muted)}
+  .shop-item:disabled{opacity:.6}
+  .tip-line{text-align:center; color:var(--gold); font-weight:800; margin-top:6px}
+  .ach{font-size:14px; line-height:1.9; text-align:left}
+  .ach .lock{opacity:.4}
+  .ach .new{color:var(--gold); font-weight:800}
+  .chip.extra{background:rgba(255,200,87,.2); color:var(--gold)}
   footer{text-align:center; font-size:12px; color:var(--muted); margin-top:20px; line-height:1.7}
 </style>
 </head>
@@ -118,7 +192,7 @@
 <div id="app">
   <header>
     <h1>🏮 夜市炒飯大師</h1>
-    <div id="hud"></div>
+    <div class="hdr-r"><div id="hud"></div><button class="btn ghost mute" id="btn-settings" aria-label="設定">⚙️</button></div>
   </header>
 
   <!-- 標題 -->
@@ -129,39 +203,63 @@
       <h2>夜市炒飯大師</h2>
       <p>今晚有 5 位客人上門，每位客人都有一點耐性極限。<br>看懂訂單、把握時間備料與翻炒，挑戰夜市之神！</p>
       <div class="card rules">
-        <b>① 備料計時：</b>畫面上有準備時間倒數，超時會扣分或自動出餐！<br>
-        <b>② 翻炒技巧：</b>指針移到綠色區域時按下「翻！」，連續命中可累積 Combo 鍋氣加成。<br>
-        <b>③ 評分標準：</b>食材佔 50%，鍋氣佔 30%，時間掌控佔 20%。
+        <b>① 先聽點餐：</b>客人點餐時不計時，看完訂單按「我記好了」才開始備料。<br>
+        <b>② 備料計時：</b>從按下開始算，客人耐心會倒數（個性越毒越沒耐心），超時會被強迫出餐！<br>
+        <b>③ 多道菜與加點：</b>有的客人會點 2～3 道<b>不同的菜</b>，要一道一道分開備料、翻炒；後面的客人還會在你備料時<b>臨時加點</b>，要盯緊訂單小卡！<br>
+        <b>④ 翻炒技巧：</b>指針移到綠色區域時按下「翻！」，連續命中累積 Combo，越後面的客人指針越快、綠區越窄。<br>
+        <b>⑤ 庫存與事件：</b>食材每晚限量，缺料要向鄰攤借（每個 -3 分）；還會遇到火爆、插隊、手滑、評論家駕到等突發事件。<br>
+        <b>⑥ 黑話點餐：</b>有的客人只用暗號形容食材（例如「黃澄澄圓圓的」），要自己對應到食材！<br>
+        <b>⑦ 評分與評價：</b>食材 50%、鍋氣 30%、時間掌控 20%。被客人氣走（D 級）3 次就提早收攤，收攤後客人會到地圖上留評論！
+      </div>
+      <div class="card" style="text-align:left">
+        <div class="slip-title" style="margin-top:0">🎚️ 難度</div>
+        <div class="row" id="diff-row" style="margin-top:6px">
+          <button class="btn ghost" data-d="easy">😌 輕鬆</button>
+          <button class="btn ghost" data-d="normal">😤 一般</button>
+          <button class="btn ghost" data-d="hell">😈 地獄</button>
+        </div>
+        <div class="slip-title">🏪 攤位升級　💰 <span id="wallet">0</span></div>
+        <div id="shop"></div>
       </div>
       <button class="btn big" id="btn-start">開始營業</button>
       <p id="best" style="font-size:14px"></p>
     </div>
   </section>
 
-  <!-- 點餐與備料 -->
+  <!-- 點餐 → 備料 -->
   <section id="screen-order">
     <div class="card">
-      <div class="timer-bar-wrap"><div class="timer-bar" id="order-timer-bar"></div></div>
+      <div class="patience-row"><span id="phase-label">📣 點餐中（不計時）</span><span id="mood"></span></div>
+      <div class="event-banner" id="event-banner" style="display:none"></div>
+      <div class="timer-bar-wrap"><div class="timer-bar idle" id="order-timer-bar"></div></div>
       <div class="cust">
         <div class="avatar" id="c-emoji"></div>
-        <div class="bubble"><small id="c-name"></small><span id="c-line"></span></div>
+        <div class="bubble" id="bubble"><small id="c-name"></small><span id="c-line"></span></div>
       </div>
-      <div class="chips" id="c-chips"></div>
+      <div class="order-alert" id="order-alert"></div>
+      <div class="slip-title" id="slip-title">🧾 訂單小卡（備料時會一直留在這裡）</div>
+      <div class="chips hidden" id="c-chips"></div>
+      <button class="btn big" id="btn-ready" style="margin-top:14px" disabled>我記好了！開始備料 ⏱️</button>
     </div>
-    <div class="card">
-      <div class="pot" id="pot"></div>
-      <div style="height:12px"></div>
-      <div class="ing-grid" id="ing-grid"></div>
-    </div>
-    <div class="row">
-      <button class="btn ghost" id="btn-clear">清空鍋子</button>
-      <button class="btn" id="btn-cook">開火翻炒 🔥</button>
+    <div id="prep-area" style="display:none">
+      <div class="card">
+        <div class="pot" id="pot"></div>
+        <div style="height:12px"></div>
+        <div class="ing-grid" id="ing-grid"></div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="btn-undo">↩︎ 取出</button>
+        <button class="btn ghost" id="btn-clear">清空鍋子</button>
+        <button class="btn" id="btn-cook">開火翻炒 🔥</button>
+      </div>
+      <button class="btn ghost big" id="btn-peek" style="display:none; margin-top:10px">💡 看菜單（這份 -10 分）</button>
     </div>
   </section>
 
   <!-- 翻炒 -->
   <section id="screen-stir">
     <div class="card">
+      <div class="stir-info" id="stir-info"></div>
       <div class="toast" id="toast"></div>
       <div class="combo-tag" id="combo-tag"></div>
       <div class="wok-wrap">
@@ -180,6 +278,8 @@
       <div class="plate" id="plate"></div>
       <div class="grade" id="grade"></div>
       <div style="text-align:center; font-size:22px; font-weight:800" id="r-score"></div>
+      <div class="strike-msg" id="r-strike"></div>
+      <div class="tip-line" id="r-tip"></div>
       <div class="quote" id="r-quote"></div>
       <div class="scorebars">
         <div>食材正確度 <span id="r-acc"></span></div><div class="bar"><i id="r-acc-bar"></i></div>
@@ -201,86 +301,609 @@
       <div style="color:var(--muted)">平均分數（滿分 100）</div>
       <p id="f-best" style="color:var(--gold); font-weight:700"></p>
     </div>
-    <div class="card"><table id="f-table"></table></div>
-    <button class="btn big" id="btn-again">再營業一晚</button>
+    <div class="card" id="f-ach"></div>
+    <div class="gm">
+      <div class="gm-head">
+        <h3 class="gm-name">夜市炒飯大師 · 炒飯攤</h3>
+        <div class="gm-sub">炒飯店 · 營業中 · 今晚收攤</div>
+        <div class="gm-sum">
+          <div class="gm-big"><b id="gm-rating"></b><div class="stars" id="gm-stars"></div><span id="gm-count"></span></div>
+          <div class="gm-hist" id="gm-hist"></div>
+        </div>
+      </div>
+      <div class="gm-list" id="gm-list"></div>
+      <div class="gm-hint">↓ 往下滑看今晚所有評論</div>
+    </div>
+    <button class="btn big" id="btn-again">回首頁（升級攤位 / 再營業一晚）</button>
   </section>
 
   <footer>題庫與評語由生成式 AI 預先生成並整合為靜態網頁<br>純 HTML／CSS／JavaScript，可直接部署於 GitHub Pages</footer>
 </div>
 
-<script src="data.js"></script>
+<div class="modal" id="settings">
+  <div class="modal-box card">
+    <h3>⚙️ 設定</h3>
+    <label class="set-row"><span>🔊 音效</span><input type="checkbox" id="set-snd"></label>
+    <label class="set-row"><span>音量 <b id="vol-val"></b></span><input type="range" id="set-vol" min="0" max="100" step="5"></label>
+    <label class="set-row"><span>📳 震動（僅手機）</span><input type="checkbox" id="set-vib"></label>
+    <div class="set-note">設定會記在這個瀏覽器裡。電腦沒有震動馬達，所以震動只在支援的手機上有效。<br>備料與翻炒計時中不能開設定（計時不會暫停）。</div>
+    <div class="row"><button class="btn ghost" id="set-test">🔔 試聽</button><button class="btn" id="set-close">完成</button></div>
+  </div>
+</div>
+<script>
+window.GAME_DATA = {
+  "ingredients": [
+    {
+      "id": "egg",
+      "emoji": "🥚",
+      "name": "蛋"
+    },
+    {
+      "id": "scallion",
+      "emoji": "🌿",
+      "name": "蔥"
+    },
+    {
+      "id": "chili",
+      "emoji": "🌶️",
+      "name": "辣椒"
+    },
+    {
+      "id": "cilantro",
+      "emoji": "🥬",
+      "name": "香菜"
+    },
+    {
+      "id": "shrimp",
+      "emoji": "🍤",
+      "name": "蝦"
+    },
+    {
+      "id": "ham",
+      "emoji": "🥓",
+      "name": "火腿"
+    },
+    {
+      "id": "corn",
+      "emoji": "🌽",
+      "name": "玉米"
+    },
+    {
+      "id": "garlic",
+      "emoji": "🧄",
+      "name": "蒜頭"
+    },
+    {
+      "id": "cheese",
+      "emoji": "🧀",
+      "name": "起司"
+    },
+    {
+      "id": "pineapple",
+      "emoji": "🍍",
+      "name": "鳳梨"
+    }
+  ],
+  "customers": [
+    {
+      "name": "很不耐煩的阿伯",
+      "emoji": "👴",
+      "personality": "sharp",
+      "line": "少年仔！我排二十分鐘了捏！一份蛋炒飯，蛋兩顆、蔥放一點就好，動作快一點行不行？",
+      "need": {
+        "egg": 2,
+        "scallion": 1
+      },
+      "ban": [],
+      "slang": "少年仔！我排二十分鐘了捏！老樣子啦，黃澄澄圓圓的那個兩顆、綠綠細細的撒一點就好，動作快一點行不行？"
+    },
+    {
+      "name": "跩個二五八萬的大學生",
+      "emoji": "🧑‍🎓",
+      "personality": "funny",
+      "line": "老闆，我看網路上評價很高才來吃欸。辣椒給我加到爆（三份），還要一份蝦。敢放香菜我就直接給負評喔！",
+      "need": {
+        "chili": 3,
+        "shrimp": 1
+      },
+      "ban": [
+        "cilantro"
+      ],
+      "slang": "老闆，我看網路上評價很高才來欸。辣到流淚的給我加到爆（三份），再來一個海裡來的粉紅彎彎的。敢放味道很有個性的綠葉我就直接給負評喔！"
+    },
+    {
+      "name": "趕著打卡的魔人主管",
+      "emoji": "👔",
+      "personality": "sharp",
+      "line": "我很趕時間懂不懂？午休只剩五分鐘！火腿蛋炒飯一份，蔥花敢給我加進去試試看。",
+      "need": {
+        "ham": 1,
+        "egg": 1
+      },
+      "ban": [
+        "scallion"
+      ],
+      "slang": "我很趕時間懂不懂？午休只剩五分鐘！粉紅色肉片一份、黃澄澄圓圓的那個一顆。綠綠細細的敢給我加進去試試看。"
+    },
+    {
+      "name": "尖酸刻薄的美食部落客",
+      "emoji": "🧐",
+      "personality": "foodie",
+      "line": "聽說這家很厲害我才來踩點的。標準揚州炒飯：蝦、火腿、蛋各一份，蔥一點點。不准加辣，不然毀了整道料理的平衡。",
+      "need": {
+        "shrimp": 1,
+        "ham": 1,
+        "egg": 1,
+        "scallion": 1
+      },
+      "ban": [
+        "chili"
+      ],
+      "slang": "聽說這家很厲害我才來踩點的。標準揚州炒飯：海裡來的粉紅彎彎的、粉紅色肉片、黃澄澄圓圓的那個各一份，綠綠細細的來一點點。辣到流淚的的不准加，不然毀了整道料理的平衡。"
+    },
+    {
+      "name": "挑食的小屁孩",
+      "emoji": "🧒",
+      "personality": "funny",
+      "line": "哼！我要玉米！玉米兩份啦！不准有蔥跟蒜頭，不然我叫我爸砸了你的攤子！",
+      "need": {
+        "corn": 2
+      },
+      "ban": [
+        "scallion",
+        "garlic"
+      ],
+      "slang": "哼！我要黃黃一粒粒的！兩份啦！不准有綠綠細細的，也不准有白白一瓣瓣的，不然我叫我爸砸了你的攤子！"
+    },
+    {
+      "name": "意見超多的外國網紅",
+      "emoji": "🧳",
+      "personality": "gentle",
+      "line": "Hey！我要吃正宗的，蒜頭一份、蛋一顆。如果裡面出現 cilantro（香菜），我一定在 IG 罵爆你們！",
+      "need": {
+        "garlic": 1,
+        "egg": 1
+      },
+      "ban": [
+        "cilantro"
+      ],
+      "slang": "Hey！我要吃正宗的，白白一瓣瓣的一份、黃澄澄圓圓的那個一顆。如果裡面出現味道很有個性的綠葉，我一定在 IG 罵爆你們！"
+    },
+    {
+      "name": "大夜班暴躁護理師",
+      "emoji": "🧑‍⚕️",
+      "personality": "sharp",
+      "line": "林北累得要死還要聽你在那邊囉嗦。蒜香蛋炒飯，蒜兩份、蛋一顆。動作俐落點，別惹我發火。",
+      "need": {
+        "garlic": 2,
+        "egg": 1
+      },
+      "ban": [],
+      "slang": "林北累得要死還要聽你在那邊囉嗦。白白一瓣瓣的兩份、黃澄澄圓圓的那個一顆。動作俐落點，別惹我發火。"
+    },
+    {
+      "name": "義大利人靈魂上身",
+      "emoji": "🍍",
+      "personality": "funny",
+      "line": "你們這什麼爛招牌？鳳梨炒飯給我做出來！鳳梨兩份加起司一份，敢給我少放一塊你就完蛋了！",
+      "need": {
+        "pineapple": 2,
+        "cheese": 1
+      },
+      "ban": [],
+      "slang": "你們這什麼爛招牌？酸甜黃水果給我做出來！兩份加會牽絲的黃片一份，敢給我少放一塊你就慘了！"
+    },
+    {
+      "name": "江湖味很重的大哥",
+      "emoji": "🚕",
+      "personality": "sharp",
+      "line": "古錐的，懂不懂什麼叫江湖口味？辣椒兩份、香菜一份、蛋兩顆。不要在那邊給我偷工減料喔！",
+      "need": {
+        "chili": 2,
+        "cilantro": 1,
+        "egg": 2
+      },
+      "ban": [],
+      "slang": "古錐的，懂不懂什麼叫江湖口味？辣到流淚的兩份、味道很有個性的綠葉一份、黃澄澄圓圓的那個兩顆。不要在那邊給我偷工減料喔！"
+    }
+  ],
+  "comments": {
+    "gentle": {
+      "S": [
+        "哇～好香好好吃！謝謝老闆，我一定推薦給朋友！",
+        "每一口都很用心，今天晚餐被你療癒了，謝謝！"
+      ],
+      "A": [
+        "很好吃喔！如果再快一點點就更完美了，加油～",
+        "味道很棒，下次我還會再來的！"
+      ],
+      "B": [
+        "還不錯啦，只是和我想的有一點點不一樣，沒關係的。",
+        "普通好吃，如果再注意一下細節會更棒喔。"
+      ],
+      "C": [
+        "嗯……好像有些地方弄錯了，下次可以再確認一下我的需求喔。",
+        "有點可惜，跟我點的不太一樣，希望下次會更好。"
+      ],
+      "D": [
+        "對不起，我真的吃不下去……希望你下次能更用心一點。",
+        "這次體驗不太好，我有點難過，不過還是祝你生意興隆。"
+      ]
+    },
+    "funny": {
+      "S": [
+        "靠北，這真的有夠好吃！我馬上拍限動幫你宣傳！",
+        "神級炒飯！本大爺今天心情好，不跟你計較剛才的態度！"
+      ],
+      "A": [
+        "還不錯啦，差點就要被我列入黑名單了說。",
+        "勉強及格，拍照起來好看給過。"
+      ],
+      "B": [
+        "這味道平淡得跟我的人生一樣。",
+        "普到不行，我是在吃寂寞嗎？"
+      ],
+      "C": [
+        "老闆你是不是味覺跟腦子一起離家出走了？",
+        "這什麼鬼東西？是在跟我開玩笑嗎？"
+      ],
+      "D": [
+        "難吃倒彈！我要給一星負評加洗版！",
+        "這碗飯對我的舌頭是一種精神虐待。"
+      ]
+    },
+    "sharp": {
+      "S": [
+        "……哼，算你有種，味道確實到位。不跟計較了。",
+        "動作雖然慢吞吞，但這鍋氣有及格，走啦。"
+      ],
+      "A": [
+        "勉強及格。下次再讓我等這麼久你就知道。",
+        "還可以，不過下次注意一點，我很忙。"
+      ],
+      "B": [
+        "沒什麼好說的，平庸到不行。",
+        "吃粗飽的而已，別指望我有好臉色。"
+      ],
+      "C": [
+        "耳朵是用來裝飾的嗎？講幾次了還做錯？",
+        "這單子看得懂國字嗎？老闆要不要去重讀小學？"
+      ],
+      "D": [
+        "這種品質還敢開店？我看你明天不用開了啦！",
+        "錢放這了，東西難吃得要死，滾！"
+      ]
+    },
+    "foodie": {
+      "S": [
+        "原本想挑骨頭的，但這鍋氣與比例……好吧，我服了。",
+        "食材精準度超出預期，看在你用心的份上，這次不酸你。"
+      ],
+      "A": [
+        "結構還算扎實，雖然態度扣了點分，味道算過關。",
+        "用料勉強符合要求，細節還可以再琢磨。"
+      ],
+      "B": [
+        "毫無記憶點的平庸之作，對不起我的期待。",
+        "比例失衡，食材互相打架，真令人遺憾。"
+      ],
+      "C": [
+        "這根本是對料理的褻瀆，完全沒聽懂我的要求！",
+        "不及格。這水準連路邊攤都不如。"
+      ],
+      "D": [
+        "荒謬！這是一場災難，完全無法入口！",
+        "我甚至無法給出任何正面的美食評論，太糟糕了。"
+      ]
+    }
+  },
+  "rankTitles": [
+    {
+      "min": 90,
+      "title": "夜市霸主（奧客剋星）",
+      "desc": "你的炒飯香到連最兇的奧客都乖乖閉嘴排隊！"
+    },
+    {
+      "min": 75,
+      "title": "頂級名店老闆",
+      "desc": "雖然客人嘴巴很賤，但生意還是好到不行。"
+    },
+    {
+      "min": 55,
+      "title": "抗壓小攤販",
+      "desc": "每天都被客人噴，但也勉強撐過來了。"
+    },
+    {
+      "min": 30,
+      "title": "玻璃心學徒",
+      "desc": "被客人多唸兩句就快哭了，火候完全亂掉。"
+    },
+    {
+      "min": 0,
+      "title": "被奧客砸攤的魯蛇",
+      "desc": "因為太難吃又做錯，攤位已經被砸爛了。"
+    }
+  ],
+  "slang": {
+    "egg": "黃澄澄圓圓的",
+    "scallion": "綠綠細細的",
+    "chili": "辣到流淚的",
+    "cilantro": "味道很有個性的綠葉",
+    "shrimp": "海裡來的粉紅彎彎",
+    "ham": "粉紅色肉片",
+    "corn": "黃黃一粒粒",
+    "garlic": "白白一瓣瓣",
+    "cheese": "會牽絲的黃片",
+    "pineapple": "酸甜黃水果"
+  }
+};
+
+</script>
 <script>
 (() => {
   const D = window.GAME_DATA;
   const ING = Object.fromEntries(D.ingredients.map(i => [i.id, i]));
-  const ROUNDS = 5, FLIPS = 3;
-  const ORDER_TIME_LIMIT = 15; // 備料時間限制 15 秒
+  const SLANG = D.slang || {};
+  const ROUNDS = 5, MAX_STRIKES = 3, POT_MAX = 12, FLIPS = 3, BORROW_PENALTY = 3;
+  const STARS = { S:5, A:4, B:3, C:2, D:1 };
+  const starHtml = n => '★'.repeat(n) + '<span class="off">' + '★'.repeat(5-n) + '</span>';
+  const esc = s => String(s).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  // 各個性的客人耐心（每道菜的備料秒數）：越毒越沒耐心
+  const PATIENCE = { gentle: 18, funny: 15, foodie: 15, sharp: 12 };
+  // 每晚食材庫存（缺料要向鄰攤借，借一個扣 3 分）
+  const STOCK_MAX = { egg:6, scallion:4, chili:5, cilantro:3, shrimp:4, ham:4, corn:4, garlic:4, cheese:3, pineapple:3 };
+  const DIFFS = {
+    easy:   { name:"😌 輕鬆", pat:1.3,  spd:.85, slang:0,  ev:.25, tip:.8 },
+    normal: { name:"😤 一般", pat:1,    spd:1,   slang:.5, ev:.45, tip:1 },
+    hell:   { name:"😈 地獄", pat:.75,  spd:1.25, slang:1, ev:.7,  tip:1.5 }
+  };
+  const UPGRADES = [
+    { id:"wok",    name:"🔥 大火爐", desc:"翻炒的綠色區域變寬", cost:60 },
+    { id:"box",    name:"🧊 保溫箱", desc:"客人耐心 +3 秒",     cost:50 },
+    { id:"fridge", name:"📦 大冰箱", desc:"每種食材庫存 +2",   cost:40 }
+  ];
+  const EVENTS = {
+    fire:   { emoji:"🔥", name:"火爆",       desc:"翻炒指針超快，但命中分數更高！" },
+    cut:    { emoji:"🧑‍🤝‍🧑", name:"插隊",       desc:"有人插隊，多一道菜要做！" },
+    slip:   { emoji:"🧂", name:"手滑",       desc:"備料時會手滑多掉一個食材，用「取出」補救！" },
+    critic: { emoji:"🕵️", name:"評論家駕到", desc:"這位客人的評價影響整家店星等兩倍！" }
+  };
+  const ACH = [
+    { id:"combo",    name:"🔥 連擊大師", desc:"單道菜連續命中 3 次",       ok:s => s.maxCombo >= 3 },
+    { id:"clean",    name:"😇 零客訴",   desc:"一晚沒有客人被氣走",         ok:s => s.strikes === 0 },
+    { id:"praise",   name:"🌟 全員好評", desc:"所有客人都給 4 星以上",      ok:s => s.results.every(r => r.stars >= 4) },
+    { id:"noborrow", name:"📦 精打細算", desc:"一整晚沒向鄰攤借料",         ok:s => s.borrowedTotal === 0 },
+    { id:"slang",    name:"🕵️ 黑話通",   desc:"黑話模式拿到 4 星以上",      ok:s => s.results.some(r => r.slang && r.stars >= 4) },
+    { id:"cut",      name:"🧑‍🤝‍🧑 一心多用", desc:"插隊事件仍拿到 3 星以上",  ok:s => s.results.some(r => r.event === "cut" && r.stars >= 3) },
+    { id:"rich",     name:"💰 夜市財神", desc:"一晚賺到 40 小費以上",       ok:s => s.coins >= 40 }
+  ];
   const $ = id => document.getElementById(id);
   const screens = ["title","order","stir","result","final"];
   const show = n => screens.forEach(s => $("screen-"+s).classList.toggle("active", s === n));
   const rand = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
-  const store = {
-    get(){ try { return Number(localStorage.getItem("fr-best")) || 0; } catch(e){ return 0; } },
-    set(v){ try { localStorage.setItem("fr-best", String(v)); } catch(e){} }
+  const ls = {
+    get(k, def){ try { const v = localStorage.getItem(k); return v == null ? def : JSON.parse(v); } catch(e){ return def; } },
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   };
+  let diff = ls.get("fr-diff", "normal"); if (!DIFFS[diff]) diff = "normal";
+  let soundOn = ls.get("fr-snd", true);
+  let volume = Math.max(0, Math.min(100, Number(ls.get("fr-vol", 70)))); if (isNaN(volume)) volume = 70;
+  let vibOn = ls.get("fr-vib", true);
+  let owned = ls.get("fr-up", {});
+  let wallet = Number(ls.get("fr-coins", 0)) || 0;
+
+  /* ---------- 音效（WebAudio 合成，不需要音檔） ---------- */
+  let actx = null;
+  function sfx(freq, dur = .1, type = "square", vol = .05, delay = 0){
+    if (!soundOn || volume <= 0) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + delay;
+      o.type = type; o.frequency.value = freq;
+      const v = Math.max(.0002, vol * volume / 70);   // 音量 70 為原本大小
+      g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur);
+    } catch(e){}
+  }
+  const buzz = ms => { try { if (vibOn && navigator.vibrate) navigator.vibrate(ms); } catch(e){} };
+  const sndPlace = () => sfx(520 + Math.random()*120, .05, "square", .04);
+  const sndPerfect = () => { sfx(880, .12, "triangle", .07); sfx(1320, .14, "triangle", .06, .08); buzz(25); };
+  const sndMiss = () => { sfx(160, .22, "sawtooth", .05); buzz(60); };
+  const sndServe = () => { [523, 659, 784].forEach((f,i) => sfx(f, .14, "triangle", .06, i*.09)); };
+  const sndStrike = () => { sfx(130, .35, "sawtooth", .07); buzz([80,40,80]); };
 
   let S = null; // 遊戲狀態
+  const lockSettings = on => { $("btn-settings").disabled = on; $("btn-settings").title = on ? "計時中無法開啟設定" : "設定"; };
+  const nameOf = id => (S && S.slang) ? SLANG[id] : ING[id].name;
+  const sayDish = d =>
+    Object.entries(d.need).map(([id,k]) => `${nameOf(id)}${k}份`).join("、") +
+    (d.ban.length ? `，不要${d.ban.map(nameOf).join("、")}` : "");
 
   function updateHud(){
-    $("hud").textContent = S ? `第 ${Math.min(S.idx+1,ROUNDS)}/${ROUNDS} 位 · 累計 ${Math.round(S.total)} 分` : "";
+    if (!S){ $("hud").textContent = ""; return; }
+    const hearts = "💢".repeat(S.strikes) + "▫️".repeat(MAX_STRIKES - S.strikes);
+    $("hud").textContent = `第 ${Math.min(S.idx+1,ROUNDS)}/${ROUNDS} 位 · ${Math.round(S.total)} 分 · 💰${S.coins} · ${hearts}`;
+  }
+
+  /* ---------- 標題畫面：難度、攤位升級 ---------- */
+  function renderTitle(){
+    document.querySelectorAll("#diff-row .btn").forEach(b => b.classList.toggle("sel", b.dataset.d === diff));
+    $("wallet").textContent = wallet;
+    $("shop").innerHTML = UPGRADES.map(u =>
+      `<button class="btn ghost shop-item" data-u="${u.id}" ${owned[u.id] ? "disabled" : ""}><span>${u.name}<small>${u.desc}</small></span><b>${owned[u.id] ? "✅ 已擁有" : "💰 " + u.cost}</b></button>`).join("");
+    refreshBest();
   }
 
   /* ---------- 開始 ---------- */
   function startGame(){
-    S = { queue: shuffle(D.customers).slice(0, ROUNDS), idx: 0, total: 0, results: [], pot: {} };
+    const stockMax = {}; D.ingredients.forEach(i => stockMax[i.id] = (STOCK_MAX[i.id] || 6) + (owned.fridge ? 2 : 0));
+    const reg = ls.get("fr-reg", {});
+    let q = shuffle(D.customers).slice(0, ROUNDS);
+    const regulars = D.customers.filter(c => ["S","A"].includes(reg[c.name]));
+    if (regulars.length && !q.some(c => regulars.includes(c))) q[1 + Math.floor(Math.random() * (ROUNDS - 1))] = rand(regulars);
+    S = { queue: q, idx: 0, total: 0, results: [], pot: {}, hist: [], strikes: 0, phase: "order", timedOut: false,
+          diff, reg, stock: {...stockMax}, stockMax, coins: 0, borrowedTotal: 0, maxCombo: 0 };
     beginOrder();
   }
 
-  /* ---------- 備料與時間限制 ---------- */
-  let orderTimerInterval = null;
+  /* ---------- 階段 1：點餐（不計時） ---------- */
+  let orderTimerInterval = null, typeTimer = null;
   function beginOrder(){
-    S.pot = {};
+    clearInterval(orderTimerInterval); clearInterval(typeTimer);
+    const df = DIFFS[S.diff];
+    S.pot = {}; S.hist = []; S.phase = "order"; S.timedOut = false; lockSettings(false);
     const c = S.queue[S.idx];
-    $("c-emoji").textContent = c.emoji;
-    $("c-name").textContent = c.name;
-    $("c-line").textContent = c.line;
-    $("c-chips").innerHTML =
-      Object.entries(c.need).map(([id,n]) => `<span class="chip need">${ING[id].emoji} ${ING[id].name} ×${n}</span>`).join("") +
-      c.ban.map(id => `<span class="chip ban">🚫 ${ING[id].emoji} ${ING[id].name}</span>`).join("");
+    S.regular = ["S","A"].includes(S.reg[c.name]);
+    S.slang = S.idx >= 1 && Math.random() < df.slang;                                   // 黑話模式
+    S.event = (S.idx >= 1 && Math.random() < df.ev) ? rand(Object.keys(EVENTS)) : null;   // 突發事件
+    if (S.idx > 0) D.ingredients.forEach(i => S.stock[i.id] = Math.min(S.stockMax[i.id], S.stock[i.id] + 2)); // 客人之間補貨
+
+    // 道數：第 1 位固定 1 道；之後 40% 1 道、40% 2 道、20% 3 道。每一道都是不同菜色，要分開做
+    const roll = Math.random();
+    const n = S.idx === 0 ? 1 : roll < .4 ? 1 : roll < .8 ? 2 : 3;
+    const others = shuffle(D.customers.filter(x => x !== c));
+    S.dishes = [{ need: {...c.need}, ban: c.ban.slice() }];
+    for (let k = 1; k < n; k++) S.dishes.push({ need: {...others[k-1].need}, ban: others[k-1].ban.slice() });
+    if (S.event === "cut") S.dishes.push({ need: {...others[n-1].need}, ban: others[n-1].ban.slice(), cutin: true });
+    S.dishes.forEach(d => { d.extraId = null; d.done = false; d.peeked = false; });
+    S.plates = S.dishes.length; S.d = 0; S.agg = [];
+
+    // 庫存不足：向鄰攤借料（每個 -3 分）
+    const tally = {};
+    S.dishes.forEach(d => Object.entries(d.need).forEach(([id,k]) => tally[id] = (tally[id] || 0) + k));
+    S.custBorrowed = 0; const borrowList = [];
+    Object.entries(tally).forEach(([id,k]) => {
+      const def = k - S.stock[id];
+      if (def > 0){ S.stock[id] += def; S.custBorrowed += def; borrowList.push(`${ING[id].name}×${def}`); }
+    });
+    S.borrowedTotal += S.custBorrowed;
+
+    // 臨時加點：第 2 位客人起，40% 機率在某一道的備料中途多加一樣
+    S.extraPlan = null; S.extraDone = false;
+    if (S.idx >= 1 && S.event !== "cut" && Math.random() < .4){
+      const dk = Math.floor(Math.random() * S.plates), dd = S.dishes[dk];
+      const pool = D.ingredients.map(i => i.id).filter(id => !(id in dd.need) && !dd.ban.includes(id));
+      if (pool.length) S.extraPlan = { d: dk, id: rand(pool) };
+    }
+    S.base = Math.max(6, Math.round((PATIENCE[c.personality] || 15) * df.pat + (owned.box ? 3 : 0) - (S.regular ? 2 : 0)));
+    S.limit = S.base; S.timeLeft = S.limit;
+
+    // 頂部提示列
+    const tags = [];
+    if (S.regular) tags.push("⭐ 回頭客：上次你給了好評，這次要求更高（耐心 -2 秒，小費加倍）");
+    if (S.slang) tags.push("🕵️ 黑話模式：客人只用暗號形容食材，要自己對應！");
+    if (S.event) tags.push(`${EVENTS[S.event].emoji} 突發事件【${EVENTS[S.event].name}】${EVENTS[S.event].desc}`);
+    if (S.custBorrowed) tags.push(`📦 庫存不足，向鄰攤借了 ${borrowList.join("、")}（每個 -${BORROW_PENALTY} 分）`);
+    $("event-banner").innerHTML = tags.map(t => `<div>${t}</div>`).join("");
+    $("event-banner").style.display = tags.length ? "" : "none";
+    $("order-alert").style.display = "none";
+
+    $("c-emoji").textContent = c.emoji; $("c-emoji").classList.remove("angry");
+    $("c-name").textContent = c.name + (S.regular ? " ⭐回頭客" : "");
+    $("c-line").textContent = "";
+    $("phase-label").textContent = "📣 點餐中（不計時）";
+    $("mood").textContent = "";
+    const bar = $("order-timer-bar"); bar.classList.add("idle"); bar.style.width = "100%";
+    $("slip-title").style.display = "";
+    $("c-chips").classList.add("hidden");
+    renderChips();
     $("ing-grid").innerHTML = D.ingredients.map(i =>
-      `<button class="ing" data-id="${i.id}"><span class="badge">0</span><span class="e">${i.emoji}</span><span class="n">${i.name}</span></button>`).join("");
-    renderPot();
-    updateHud();
+      `<button class="ing" data-id="${i.id}"><span class="badge">0</span><span class="e">${i.emoji}</span><span class="n">${i.name}</span><span class="stk"></span></button>`).join("");
+    $("prep-area").style.display = "none";
+    const ready = $("btn-ready"); ready.style.display = ""; ready.disabled = true;
+    renderPot(); updateHud(); show("order");
+
+    // 打字機效果：讓玩家一句一句讀，點對話框可跳過
+    const normal = S.dishes.filter(d => !d.cutin), cut = S.dishes.find(d => d.cutin);
+    let full = S.slang ? c.slang : c.line;
+    if (normal.length > 1) full += `　對了，我總共要 ${normal.length} 道，一道一道分開做：` + normal.slice(1).map((d,k) => `第 ${k+2} 份——${sayDish(d)}`).join("；") + "。";
+    if (cut) full += `　（旁邊有人擠過來插隊：「老闆我也要！${sayDish(cut)}！」）`;
+    let i = 0;
+    const finish = () => {
+      clearInterval(typeTimer); typeTimer = null;
+      $("c-line").textContent = full;
+      $("c-chips").classList.remove("hidden");
+      ready.disabled = false;
+    };
+    S.skipTyping = finish;
+    typeTimer = setInterval(() => {
+      i++; $("c-line").textContent = full.slice(0, i);
+      if (i >= full.length) finish();
+    }, 28);
+  }
+
+  /* ---------- 階段 2：備料（每一道各自倒數、各自一口乾淨的鍋） ---------- */
+  function startPrep(){
+    if (S.phase !== "order") return;
+    if (typeTimer) S.skipTyping();
+    sfx(660, .08, "triangle");
+    beginDishPrep();
+  }
+  function beginDishPrep(){
+    S.phase = "prep"; S.pot = {}; S.hist = []; S.timedOut = false; S.slipDone = false;
+    lockSettings(true);
+    const d = S.dishes[S.d];
+    S.limit = S.base; S.timeLeft = S.limit;
+    renderPot(); renderChips();
+    $("btn-ready").style.display = "none";
+    $("prep-area").style.display = "";
+    $("btn-peek").style.display = S.slang ? "" : "none";
+    $("order-alert").style.display = "none";
+    $("phase-label").textContent = S.plates > 1 ? `⏱️ 第 ${S.d+1}/${S.plates} 份・客人耐心` : "⏱️ 客人耐心倒數";
+    const bar = $("order-timer-bar"); bar.classList.remove("idle"); bar.style.width = "100%";
     show("order");
 
-    // 啟動倒數計時
-    clearInterval(orderTimerInterval);
-    S.timeLeft = ORDER_TIME_LIMIT;
-    const bar = $("order-timer-bar");
-    bar.style.width = "100%";
-    
     const startT = performance.now();
+    clearInterval(orderTimerInterval);
     orderTimerInterval = setInterval(() => {
       const elapsed = (performance.now() - startT) / 1000;
-      S.timeLeft = Math.max(0, ORDER_TIME_LIMIT - elapsed);
-      const pct = (S.timeLeft / ORDER_TIME_LIMIT) * 100;
-      bar.style.width = pct + "%";
+      S.timeLeft = Math.max(0, S.limit - elapsed);
+      const pct = S.timeLeft / S.limit;
+      bar.style.width = (pct * 100) + "%";
+      $("mood").textContent = pct > .6 ? "😊 還有耐心" : pct > .3 ? "😐 開始不耐煩" : "😠 快要翻桌了！";
+      $("c-emoji").classList.toggle("angry", pct <= .3);
+      if (S.extraPlan && !S.extraDone && S.extraPlan.d === S.d && pct <= .65){
+        S.extraDone = true; d.extraId = S.extraPlan.id;
+        d.need[d.extraId] = (d.need[d.extraId] || 0) + 1;
+        if (S.stock[d.extraId] <= 0) S.stock[d.extraId] = 1;   // 客人加點，順手補一個
+        const al = $("order-alert");
+        al.textContent = `📢 客人大喊：「等一下！${S.plates > 1 ? `第 ${S.d+1} 份` : ""}再幫我加一份${nameOf(d.extraId)}！」`;
+        al.style.display = "block";
+        sfx(880, .1, "square"); sfx(660, .1, "square", .05, .12);
+        renderChips(); renderPot();
+      }
       if (S.timeLeft <= 0){
         clearInterval(orderTimerInterval);
-        // 時間到自動直接進入翻炒
+        S.timedOut = true;       // 客人等不及，強迫出餐
         beginStir();
       }
     }, 100);
   }
 
+  function renderChips(){
+    $("c-chips").innerHTML = S.dishes.map((d,k) => {
+      const cls = d.done ? "done" : k === S.d ? "cur" : "";
+      const mark = d.done ? "✅" : (k === S.d && S.phase !== "order") ? "👉" : "🍛";
+      const label = d.cutin ? `第 ${k+1} 份（插隊客人）` : `第 ${k+1} 份`;
+      const head = S.plates > 1 ? `<div class="dish-head">${mark} ${label}${d.done ? "（已出餐）" : k === S.d && S.phase !== "order" ? "（正在做）" : ""}</div>` : "";
+      const hide = S.slang && !d.peeked;
+      const nm = id => hide ? `❓ ${SLANG[id]}` : `${ING[id].emoji} ${ING[id].name}`;
+      const chips =
+        Object.entries(d.need).map(([id,n]) => `<span class="chip need ${id === d.extraId ? "extra" : ""}">${nm(id)} ×${n}${id === d.extraId ? " ⭐加點" : ""}</span>`).join("") +
+        d.ban.map(id => `<span class="chip ban">🚫 ${nm(id)}</span>`).join("");
+      return `<div class="dish ${cls}">${head}<div class="dish-chips">${chips}</div></div>`;
+    }).join("");
+  }
   function renderPot(){
     const items = Object.entries(S.pot).flatMap(([id,n]) => Array(n).fill(ING[id].emoji));
     $("pot").innerHTML = items.length ? "🍚" + items.join("") : '<span class="hint">🍚 鍋裡只有白飯，點下方食材加入</span>';
     document.querySelectorAll(".ing").forEach(b => {
-      const n = S.pot[b.dataset.id] || 0;
+      const id = b.dataset.id, n = S.pot[id] || 0, left = S.stock[id];
       b.classList.toggle("has", n > 0);
+      b.classList.toggle("out", left <= 0);
       b.querySelector(".badge").textContent = n;
+      b.querySelector(".stk").textContent = left > 0 ? `剩 ${left}` : "缺貨";
     });
   }
 
@@ -302,16 +925,26 @@
   }
   const gradeOf = s => s>=90?"S": s>=75?"A": s>=55?"B": s>=35?"C":"D";
 
-  /* ---------- 翻炒與 Combo 機制 ---------- */
+  /* ---------- 階段 3：翻炒（難度隨客人遞增）與 Combo ---------- */
   let raf = 0;
   function beginStir(){
-    clearInterval(orderTimerInterval); // 清除備料計時
-    const st = S.stir = { pos: 0, dir: 1, speed: 1.1, hits: [], zoneW: 0.18, locked: false, last: 0, combo: 0 };
+    clearInterval(orderTimerInterval);
+    S.phase = "stir"; lockSettings(true);
+    const df = DIFFS[S.diff], level = S.idx, fire = S.event === "fire";
+    const st = S.stir = {
+      pos: 0, dir: 1, fire,
+      speed: (1.0 + level * 0.15 + S.d * 0.1) * df.spd * (fire ? 1.4 : 1), hits: [],
+      zoneW: Math.max(0.1, 0.2 - level * 0.015 - S.d * 0.01) + (owned.wok ? 0.03 : 0),
+      locked: false, last: 0, combo: 0, maxCombo: 0
+    };
     st.zoneStart = 0.15 + Math.random() * (0.7 - st.zoneW);
     placeZone();
-    $("pips").textContent = "○ ○ ○";
+    $("stir-info").textContent = `難度 Lv.${level + 1}` + (S.plates > 1 ? `　第 ${S.d+1}/${S.plates} 份` : "") +
+      (fire ? "　🔥 火爆！分數加成" : "") + (S.timedOut ? "　⚠️ 客人等不及，強迫出餐！" : "");
+    $("pips").textContent = Array(FLIPS).fill("○").join(" ");
     $("toast").textContent = "看準綠色區域！";
     $("combo-tag").textContent = "";
+    $("flame").style.fontSize = "40px";
     show("stir");
     cancelAnimationFrame(raf);
     st.last = performance.now();
@@ -331,34 +964,40 @@
     $("zone").style.width = (st.zoneW*100) + "%";
   }
   function flip(){
-    if (!S || !S.stir || S.stir.locked || !$("screen-stir").classList.contains("active")) return;
+    if (!S || !S.stir || S.stir.locked || S.phase !== "stir") return;
     const st = S.stir;
     const a = st.zoneStart, b = st.zoneStart + st.zoneW;
     const out = st.pos < a ? a - st.pos : st.pos > b ? st.pos - b : 0;
-    
+
     let pts = out === 0 ? 100 : Math.max(0, 100 - (out / 0.3) * 100);
-    
+
+    const gauge = $("gauge");
     if (out === 0) {
-      st.combo++;
-      pts = Math.min(120, pts + (st.combo - 1) * 10); // 完美命中給予額外 Combo 分數
+      st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo);
+      pts += (st.combo - 1) * 10 + (st.fire ? 30 : 0); // Combo／火爆加成可超過 100，用來補其他次失誤（最後平均再封頂 100）
       $("toast").textContent = st.combo > 1 ? `🔥 完美命中！Combo ×${st.combo}` : "鍋氣十足！🔥";
       $("combo-tag").textContent = st.combo > 1 ? `🔥 連擊中 (+${(st.combo-1)*10}分)` : "";
+      $("flame").style.fontSize = (40 + st.combo * 14) + "px";   // 火越燒越旺
+      gauge.classList.remove("perfect"); void gauge.offsetWidth; gauge.classList.add("perfect");
+      sndPerfect();
     } else {
       st.combo = 0;
       $("combo-tag").textContent = "";
+      $("flame").style.fontSize = "40px";
       $("toast").textContent = pts>=60 ? "不錯！" : pts>=25 ? "有點偏了…" : "糟糕，焦了！";
+      sndMiss();
     }
 
-    st.hits.push(Math.min(100, pts));
+    st.hits.push(pts);
     const wok = $("wok"); wok.classList.remove("shake"); void wok.offsetWidth; wok.classList.add("shake");
     $("pips").textContent = Array.from({length:FLIPS}, (_,i) => i < st.hits.length ? "●" : "○").join(" ");
-    
+
     if (st.hits.length >= FLIPS){
       st.locked = true;
       cancelAnimationFrame(raf);
       setTimeout(finishDish, 700);
     } else {
-      st.speed += 0.4;
+      st.speed = Math.min(st.speed + 0.35, 4.5);
       st.zoneW = Math.max(0.08, st.zoneW - 0.03);
       st.zoneStart = 0.1 + Math.random() * (0.8 - st.zoneW);
       placeZone();
@@ -367,65 +1006,234 @@
 
   /* ---------- 結果結算 ---------- */
   function finishDish(){
+    const d = S.dishes[S.d];
+    let { acc, notes } = scoreOrder(d, S.pot);
+    if (d.peeked){ acc = Math.max(0, acc - 10); notes.push("偷看菜單"); }
+    const tim = Math.min(100, S.stir.hits.reduce((a,b)=>a+b,0) / FLIPS);
+    const speedScore = S.timedOut ? 0 : Math.round((S.timeLeft / S.limit) * 100);
+    S.maxCombo = Math.max(S.maxCombo, S.stir.maxCombo);
+    const tag = S.plates > 1 ? `第${S.d+1}份：` : "";
+    const dn = notes.map(t => tag + t);
+    if (S.timedOut) dn.push(tag + "客人等不及，被強迫出餐");
+    const items = Object.entries(S.pot).flatMap(([id,n]) => Array(n).fill(ING[id].emoji)).join(" ");
+    S.agg.push({ acc, tim, speedScore, notes: dn, items });
+    d.done = true;
+    sndServe();
+
+    if (S.d < S.plates - 1){            // 還有下一道：換一口乾淨的鍋，重新備料
+      const k = S.d + 1;
+      S.d = k;
+      beginDishPrep();
+      const al = $("order-alert"), a = S.agg[k-1];
+      al.textContent = `✅ 第 ${k} 份出餐！（食材 ${Math.round(a.acc)}%、鍋氣 ${Math.round(a.tim)}%）接著做第 ${k+1} 份`;
+      al.style.display = "block";
+      return;
+    }
+    finishCustomer();
+  }
+
+  function finishCustomer(){
+    S.phase = "result"; lockSettings(false);
+    const df = DIFFS[S.diff];
     const c = S.queue[S.idx];
-    const { acc, notes } = scoreOrder(c, S.pot);
-    const tim = S.stir.hits.reduce((a,b)=>a+b,0) / FLIPS;
-    const speedScore = Math.round((S.timeLeft / ORDER_TIME_LIMIT) * 100); // 備料速度得分
-    
-    // 總分權重：食材 50%、鍋氣 30%、時間速度 20%
-    const total = Math.round(acc * 0.5 + tim * 0.3 + speedScore * 0.2);
+    const avg = k => S.agg.reduce((s,a) => s + a[k], 0) / S.agg.length;
+    const acc = avg("acc"), tim = avg("tim"), speedScore = Math.round(avg("speedScore"));
+    const notes = S.agg.flatMap(a => a.notes);
+
+    // 總分權重：食材 50%、鍋氣 30%、時間速度 20%（多道菜取平均），借料每個 -3 分
+    const penalty = S.custBorrowed * BORROW_PENALTY;
+    if (S.custBorrowed) notes.push(`向鄰攤借料 ${S.custBorrowed} 個（-${penalty} 分）`);
+    const total = Math.max(0, Math.round(acc * 0.5 + tim * 0.3 + speedScore * 0.2) - penalty);
     const g = gradeOf(total);
     const comment = rand(D.comments[c.personality][g]);
     S.total += total;
-    S.results.push({ name: c.name, emoji: c.emoji, total, g });
 
-    const items = Object.entries(S.pot).flatMap(([id,n]) => Array(n).fill(ING[id].emoji)).join(" ");
-    $("plate").innerHTML = `<span class="rice">🍛</span>${items || "（只有白飯）"}`;
+    const walkedOut = g === "D";
+    const tip = walkedOut ? 0 : Math.round(total / 10 * df.tip) * (S.regular ? 2 : 1) + (g === "S" ? 3 : 0);
+    S.coins += tip;
+    S.results.push({ name: c.name, emoji: c.emoji, total, g, comment, plates: S.plates, notes: notes.slice(), acc, tim, speedScore,
+      extra: S.dishes.some(d => d.extraId), event: S.event, slang: S.slang, regular: S.regular, borrowed: S.custBorrowed, tip,
+      w: S.event === "critic" ? 2 : 1, stars: STARS[g], likes: Math.floor(Math.random()*40),
+      ago: rand(['剛剛','5 分鐘前','10 分鐘前','半小時前','1 小時前']), guide: 3 + Math.floor(Math.random()*180) });
+
+    if (walkedOut){ S.strikes++; sndStrike(); }
+    S.over = S.strikes >= MAX_STRIKES || S.idx >= ROUNDS - 1;
+
+    $("plate").innerHTML = S.plates > 1
+      ? S.agg.map((a,k) => `<div class="dline">第 ${k+1} 份 🍛 ${a.items || "（只有白飯）"}</div>`).join("")
+      : `<span class="rice">🍛</span>${S.agg[0].items || "（只有白飯）"}`;
     $("grade").textContent = g; $("grade").className = "grade " + g;
     $("r-score").textContent = `${total} 分`;
+    $("r-strike").textContent = walkedOut ? `💢 客人氣走了！（${S.strikes}/${MAX_STRIKES}）` : "";
+    $("r-tip").textContent = walkedOut ? "💸 客人沒付錢就走了" : `💰 小費 +${tip}${S.regular ? "（回頭客雙倍）" : ""}`;
     $("r-quote").textContent = `${c.emoji} ${c.name}：「${comment}」`;
     $("r-acc").textContent = Math.round(acc) + "%"; $("r-acc-bar").style.width = acc + "%";
     $("r-tim").textContent = Math.round(tim) + "%"; $("r-tim-bar").style.width = tim + "%";
     $("r-speed").textContent = speedScore + "%"; $("r-speed-bar").style.width = speedScore + "%";
     $("r-notes").textContent = notes.length ? "扣分提醒：" + notes.join("、") : "訂單完美達成！";
-    
-    const last = S.idx === ROUNDS - 1;
-    $("btn-next").textContent = last ? "查看今晚成績" : "下一位客人";
+
+    $("btn-next").textContent = S.over ? "查看今晚成績" : "下一位客人";
     updateHud();
     show("result");
   }
 
   function showFinal(){
-    const avg = Math.round(S.total / ROUNDS);
+    const played = S.results.length || 1;
+    const avg = Math.round(S.total / played);
     const rank = D.rankTitles.find(r => avg >= r.min);
-    $("f-title").textContent = rank.title; $("f-desc").textContent = rank.desc;
+    $("f-title").textContent = rank.title;
+    $("f-desc").textContent = (S.strikes >= MAX_STRIKES ? "被氣走 3 位客人，提早收攤！" : "") + rank.desc;
     $("f-score").textContent = avg;
-    const best = store.get();
-    if (avg > best){ store.set(avg); $("f-best").textContent = "🎉 新紀錄！"; }
+    const best = Number(ls.get("fr-best", 0)) || 0;
+    if (avg > best){ ls.set("fr-best", avg); $("f-best").textContent = "🎉 新紀錄！"; }
     else $("f-best").textContent = `歷史最高：${best} 分`;
-    $("f-table").innerHTML = S.results.map(r => `<tr><td>${r.emoji} ${r.name}</td><td>${r.g} ${r.total} 分</td></tr>`).join("");
+
+    // 錢包、回頭客記錄
+    wallet += S.coins; ls.set("fr-coins", wallet);
+    const reg = ls.get("fr-reg", {}); S.results.forEach(r => reg[r.name] = r.g); ls.set("fr-reg", reg);
+
+    // 成就
+    const got = ls.get("fr-ach", {});
+    const rows = ACH.map(a => {
+      const ok = S.results.length > 0 && a.ok(S);
+      const isNew = ok && !got[a.id];
+      if (ok) got[a.id] = true;
+      return ok ? `<div>✅ <b>${a.name}</b> — ${a.desc}${isNew ? ' <span class="new">🆕 首次解鎖！</span>' : ""}</div>`
+                : `<div class="lock">🔒 ${a.name} — ${a.desc}</div>`;
+    });
+    ls.set("fr-ach", got);
+    $("f-ach").innerHTML = `<h3 style="margin:0 0 8px">🏅 今晚成就</h3><div class="ach">${rows.join("")}</div>
+      <div class="tip-line">💰 今晚賺了 ${S.coins}，錢包共 ${wallet}（回到首頁可以升級攤位）</div>`;
+
+    renderMaps();
     $("hud").textContent = "";
     show("final");
-    refreshBest();
+    renderTitle();
   }
-  function refreshBest(){ const b = store.get(); $("best").textContent = b ? `🏅 歷史最高平均：${b} 分` : ""; }
+  function renderMaps(){
+    const rs = S.results, n = rs.length;
+    const W = rs.reduce((a,r) => a + r.w, 0);
+    const avg = rs.reduce((a,r) => a + r.stars * r.w, 0) / W;
+    $("gm-rating").textContent = avg.toFixed(1);
+    $("gm-stars").innerHTML = starHtml(Math.round(avg));
+    $("gm-count").textContent = `${n} 則評論`;
+    $("gm-hist").innerHTML = [5,4,3,2,1].map(k => {
+      const c = rs.filter(r => r.stars === k).reduce((a,r) => a + r.w, 0);
+      return `<div>${k}<i><u style="width:${c/W*100}%"></u></i></div>`;
+    }).join("");
+    const five = v => Math.max(1, Math.min(5, Math.round(v / 20)));
+    const cls = v => five(v) >= 4 ? "good" : five(v) <= 2 ? "bad" : "";
+    $("gm-list").innerHTML = rs.slice().reverse().map(r => {
+      const tags = [
+        `<span class="gm-tag ${cls(r.acc)}">餐點 ${five(r.acc)}/5</span>`,
+        `<span class="gm-tag ${cls(r.speedScore)}">出餐速度 ${five(r.speedScore)}/5</span>`,
+        `<span class="gm-tag ${cls(r.tim)}">鍋氣 ${five(r.tim)}/5</span>`,
+        r.plates > 1 ? `<span class="gm-tag">點了 ${r.plates} 道菜</span>` : "",
+        r.event ? `<span class="gm-tag">${EVENTS[r.event].emoji} ${EVENTS[r.event].name}</span>` : "",
+        r.slang ? `<span class="gm-tag">🕵️ 黑話點餐</span>` : "",
+        r.regular ? `<span class="gm-tag good">⭐ 回頭客</span>` : "",
+        r.extra ? `<span class="gm-tag">臨時加點</span>` : "",
+        r.borrowed ? `<span class="gm-tag bad">📦 缺料借貨</span>` : "",
+        ...r.notes.slice(0,2).map(t => `<span class="gm-tag bad">⚠ ${esc(t)}</span>`)
+      ].join("");
+      const reply = r.stars >= 4 ? "謝謝光臨，今晚鍋氣給你滿滿的！歡迎下次再來 🔥"
+                  : r.stars === 3 ? "感謝建議，我們明天會更努力（默默磨鍋鏟）"
+                  : "非常抱歉讓您不開心……我們會改進。（握緊鍋鏟）";
+      const who = r.w > 1 ? "🕵️ 美食評論家 · 評價權重 ×2" : r.regular ? "⭐ 回頭客" : `在地嚮導 · ${r.guide} 則評論`;
+      return `
+      <div class="gm-rev">
+        <div class="gm-user"><div class="gm-av">${r.emoji}</div>
+          <div><div class="gm-un">${esc(r.name)}</div><div class="gm-um">${who}</div></div></div>
+        <div class="gm-line"><span class="stars">${starHtml(r.stars)}</span><span>${r.ago}</span></div>
+        <div class="gm-txt">${esc(r.comment)}</div>
+        <div class="gm-tags">${tags}</div>
+        <div class="gm-like">👍 ${r.likes} 人覺得有幫助</div>
+        <div class="gm-reply"><b>老闆回覆</b>${reply}</div>
+      </div>`; }).join("");
+    $("gm-list").scrollTop = 0;
+  }
+  function refreshBest(){ const b = Number(ls.get("fr-best", 0)) || 0; $("best").textContent = b ? `🏅 歷史最高平均：${b} 分` : ""; }
 
   /* ---------- 事件繫結 ---------- */
   $("btn-start").onclick = startGame;
-  $("btn-again").onclick = startGame;
-  $("btn-clear").onclick = () => { S.pot = {}; renderPot(); };
-  $("btn-cook").onclick = beginStir;
-  $("btn-flip").onclick = flip;
-  $("btn-next").onclick = () => { S.idx++; S.idx >= ROUNDS ? showFinal() : beginOrder(); };
+  $("btn-again").onclick = () => { renderTitle(); show("title"); $("hud").textContent = ""; };
+  $("btn-ready").onclick = startPrep;
+  $("bubble").onclick = () => { if (S && S.phase === "order" && typeTimer) S.skipTyping(); };
+  /* ---------- 設定視窗 ---------- */
+  const syncSettings = () => {
+    $("set-snd").checked = soundOn; $("set-vib").checked = vibOn;
+    $("set-vol").value = volume; $("set-vol").disabled = !soundOn;
+    $("vol-val").textContent = volume + "%";
+    $("btn-settings").textContent = soundOn && volume > 0 ? "⚙️" : "🔇";
+  };
+  const openSettings = () => { if ($("btn-settings").disabled) return; syncSettings(); $("settings").classList.add("open"); };
+  const closeSettings = () => $("settings").classList.remove("open");
+  $("btn-settings").onclick = openSettings;
+  $("set-close").onclick = closeSettings;
+  $("settings").addEventListener("click", e => { if (e.target === $("settings")) closeSettings(); });
+  $("set-snd").onchange = e => { soundOn = e.target.checked; ls.set("fr-snd", soundOn); syncSettings(); sfx(660, .08, "triangle"); };
+  $("set-vol").oninput = e => { volume = Number(e.target.value); ls.set("fr-vol", volume); syncSettings(); };
+  $("set-vol").onchange = () => sndPerfect();
+  $("set-vib").onchange = e => { vibOn = e.target.checked; ls.set("fr-vib", vibOn); if (vibOn) buzz(60); };
+  $("set-test").onclick = () => { sndPerfect(); setTimeout(sndMiss, 350); setTimeout(sndServe, 700); buzz([40,30,40]); };
+  $("diff-row").addEventListener("click", e => {
+    const b = e.target.closest(".btn"); if (!b) return;
+    diff = b.dataset.d; ls.set("fr-diff", diff); renderTitle(); sfx(520, .06);
+  });
+  $("shop").addEventListener("click", e => {
+    const b = e.target.closest(".shop-item"); if (!b) return;
+    const u = UPGRADES.find(x => x.id === b.dataset.u);
+    if (!u || owned[u.id]) return;
+    if (wallet < u.cost){ sfx(150, .2, "sawtooth"); $("wallet").textContent = `${wallet}（還差 ${u.cost - wallet}）`; return; }
+    wallet -= u.cost; owned[u.id] = true; ls.set("fr-up", owned); ls.set("fr-coins", wallet);
+    sndServe(); renderTitle();
+  });
+  $("btn-clear").onclick = () => {
+    if (S.phase !== "prep") return;
+    Object.entries(S.pot).forEach(([id,n]) => S.stock[id] += n);   // 清空會把食材退回庫存
+    S.pot = {}; S.hist = []; renderPot();
+  };
+  $("btn-undo").onclick = () => {
+    if (S.phase !== "prep") return;
+    const id = S.hist.pop(); if (!id) return;
+    if (--S.pot[id] <= 0) delete S.pot[id];
+    S.stock[id]++;
+    renderPot();
+  };
+  $("btn-peek").onclick = () => {
+    if (S.phase !== "prep") return;
+    S.dishes[S.d].peeked = true; renderChips(); $("btn-peek").style.display = "none";
+    const al = $("order-alert"); al.textContent = "💡 偷看了菜單：這一份食材正確度 -10 分"; al.style.display = "block";
+  };
+  $("btn-cook").onclick = () => { if (S && S.phase === "prep") beginStir(); };
+  $("btn-flip").onclick = e => { e.currentTarget.blur(); flip(); };
+  $("btn-next").onclick = () => { if (S.over) showFinal(); else { S.idx++; beginOrder(); } };
   $("ing-grid").addEventListener("click", e => {
-    const b = e.target.closest(".ing"); if (!b) return;
+    const b = e.target.closest(".ing"); if (!b || S.phase !== "prep") return;
     const id = b.dataset.id;
-    if (Object.values(S.pot).reduce((a,b)=>a+b,0) >= 12) return;
-    S.pot[id] = (S.pot[id] || 0) + 1;
+    if (S.stock[id] <= 0 || Object.values(S.pot).reduce((a,b)=>a+b,0) >= POT_MAX){ sndMiss(); return; }
+    S.pot[id] = (S.pot[id] || 0) + 1; S.hist.push(id); S.stock[id]--;
+    sndPlace();
+    // 手滑事件：放到第 4 個食材時，會多掉一個隨機食材（最後一個，按「取出」就能補救）
+    if (S.event === "slip" && !S.slipDone && S.hist.length >= 4){
+      S.slipDone = true;
+      const ids = D.ingredients.map(i => i.id).filter(x => S.stock[x] > 0);
+      if (ids.length){
+        const sid = rand(ids);
+        S.pot[sid] = (S.pot[sid] || 0) + 1; S.hist.push(sid); S.stock[sid]--;
+        const al = $("order-alert"); al.textContent = `🧂 手滑！多掉了一個${ING[sid].name}，趕快按「取出」！`; al.style.display = "block";
+        sndMiss();
+      }
+    }
     renderPot();
   });
-  document.addEventListener("keydown", e => { if (e.code === "Space"){ e.preventDefault(); flip(); } });
-  refreshBest();
+  document.addEventListener("keydown", e => {
+    if (e.code === "Escape") closeSettings();
+    if ($("settings").classList.contains("open")) return;
+    if (e.code === "Space"){ e.preventDefault(); if (!e.repeat) flip(); }
+  });
+  syncSettings();
+  renderTitle();
 })();
 </script>
 </body>
